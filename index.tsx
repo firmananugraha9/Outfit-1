@@ -434,9 +434,13 @@ const App = () => {
 
   const t = translations[language];
 
-  const ai = useMemo(() => new GoogleGenAI({ apiKey: process.env.API_KEY }), []);
+  // State untuk menyimpan API Key dari input pengguna
+  const [apiKey, setApiKey] = useState('');
 
-  const isReadyToGenerate = modelImage && collection1 && collection2 && event && style && season && time;
+  // `useMemo` akan dijalankan kembali HANYA JIKA `apiKey` berubah
+  const ai = useMemo(() => apiKey ? new GoogleGenAI({ apiKey }) : null, [apiKey]);
+
+  const isReadyToGenerate = modelImage && collection1 && collection2 && event && style && season && time && ai;
 
   const fileToGenerativePart = (file) => {
     return new Promise((resolve, reject) => {
@@ -846,6 +850,14 @@ const App = () => {
           </div>
           
           <div style={styles.section}>
+            <h2 style={styles.sectionTitle}>Your API Key</h2>
+            <input
+              type="password"
+              placeholder="Masukkan Google AI API Key Anda"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #4A6A9C', backgroundColor: '#3E5C8A', color: 'white' }}
+            />
             <h2 style={styles.sectionTitle}>{t.uploadYourCollection}</h2>
             <div className="upload-grid">
               <ImageUploader title={`${t.uploadPhoto} 1`} onImageChange={setCollection1} />
